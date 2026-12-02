@@ -7,11 +7,11 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import Error as BrowserError, TimeoutError as BrowserTimeout
 
-from advent_entry import email_step_on_receipt, require_profile
-from advent_explore import browser, digest, fetch
-from advent_harz import visual_review
-from advent_main import claim, confirm, flag_email, now, store
-from advent_smoke import SmokeHold
+from autoadvent.entry import email_step_on_receipt, require_profile
+from autoadvent.explore import browser, digest, fetch
+from autoadvent.organizers.harz import visual_review
+from autoadvent.main import claim, confirm, flag_email, now, store
+from autoadvent.organizers.smoke import SmokeHold
 
 CAMPAIGN = "https://geschaeftskunden.targobank.de/adventskalender/"
 PAGE = "https://marke.targobank.de/adventskalender/"

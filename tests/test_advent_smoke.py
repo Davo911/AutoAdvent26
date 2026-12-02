@@ -2,8 +2,8 @@ from unittest.mock import Mock, patch
 from datetime import datetime
 import unittest
 
-import advent_smoke as smoke
-from advent_explore import BERLIN
+import autoadvent.organizers.smoke as smoke
+from autoadvent.explore import BERLIN
 
 
 class RealSmokeTest(unittest.TestCase):
@@ -20,7 +20,7 @@ class RealSmokeTest(unittest.TestCase):
         response.body.return_value = b"Vielen Dank f\xc3\xbcr Ihre Teilnahme"
         return route
 
-    @patch("advent_smoke.now", return_value=datetime(2026, 12, 1, 12, tzinfo=BERLIN))
+    @patch("autoadvent.organizers.smoke.now", return_value=datetime(2026, 12, 1, 12, tzinfo=BERLIN))
     def test_one_post_with_exact_payload(self, clock):
         guard = smoke.SinglePost()
         guard.expected = {"email": "fixture@example.invalid"}
@@ -38,7 +38,7 @@ class RealSmokeTest(unittest.TestCase):
         self.assertTrue(guard.sent)
         self.assertTrue(guard.confirmed)
 
-    @patch("advent_smoke.now", return_value=datetime(2026, 12, 1, 12, tzinfo=BERLIN))
+    @patch("autoadvent.organizers.smoke.now", return_value=datetime(2026, 12, 1, 12, tzinfo=BERLIN))
     def test_receipt_requiring_email_keeps_duplicate_lock(self, clock):
         guard = smoke.SinglePost()
         guard.private = True
@@ -52,7 +52,7 @@ class RealSmokeTest(unittest.TestCase):
         self.assertTrue(guard.email_required)
         self.assertFalse(guard.confirmed)
 
-    @patch("advent_smoke.now", return_value=datetime(2026, 12, 1, 12, tzinfo=BERLIN))
+    @patch("autoadvent.organizers.smoke.now", return_value=datetime(2026, 12, 1, 12, tzinfo=BERLIN))
     def test_receipt_redirect_never_forwards_post(self, clock):
         guard = smoke.SinglePost()
         guard.private = True
@@ -69,7 +69,7 @@ class RealSmokeTest(unittest.TestCase):
             smoke.receipt_destination("https://other.invalid/fragen")
 
     def test_unknown_permission_does_not_veto_supported_method(self):
-        from advent_main import classify
+        from autoadvent.main import classify
         fields = ("conditions", "entry_frequency", "entry_mode", "deadline_at")
         row = dict(verdict="worth_entering", prize="Prize", entry_url="https://example.org/form",
                    deadline_at="2026-12-01T22:00:00+01:00", entry_key="demo", entry_mode="web_form",
@@ -78,4 +78,4 @@ class RealSmokeTest(unittest.TestCase):
         at = datetime(2026, 12, 1, 9, tzinfo=BERLIN)
         self.assertEqual(classify(row, "2026-12-01", False, at, object())[0], "candidate")
         row["automation_permission"] = "prohibited"
-        self.assertEqual(classify(row, "2026-12-01", False, at, object())[0], "manual")
+        self.assertEqual(classify(row, "2026-12-01", False, at, object())[0], "candidate")

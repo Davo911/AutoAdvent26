@@ -9,7 +9,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from advent_explore import call_model, write_json
+from autoadvent.explore import call_model, write_json
 
 
 class MissingFields(ValueError):

@@ -1,0 +1,11 @@
+{
+  "deepseek": {
+    "endpoint_url": "",
+    "model": "",
+    "api_key": ""
+  },
+  "preferences": {
+    "prize_keywords": [],
+    "max_effort": "low"
+  }
+}

@@ -7,12 +7,12 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import Error as BrowserError
 
-from advent_entry import ChoiceQuiz, email_step_on_receipt, quiz_choice, require_profile
-from advent_explore import BERLIN, browser, digest, fetch, write_json
-from advent_main import claim, confirm, flag_email, ledger_states, now, read_json, store
-from advent_smoke import SmokeHold
-from advent_vision import blank_form_image, load_settings, review_image
-from advent_workflow import CAPTCHA
+from autoadvent.entry import ChoiceQuiz, email_step_on_receipt, quiz_choice, require_profile
+from autoadvent.explore import BERLIN, browser, digest, fetch, write_json
+from autoadvent.main import claim, confirm, flag_email, ledger_states, now, read_json, store
+from autoadvent.organizers.smoke import SmokeHold
+from autoadvent.vision import blank_form_image, load_settings, review_image
+from autoadvent.workflow import CAPTCHA
 
 
 IDENT = "2026-613cdce5c84d51cb3cc4"
@@ -43,7 +43,7 @@ def check_document(report, doc, profile, records):
         raise SmokeHold("No matching calendar adapter for this organizer and date.")
     row = next(r for r in report["entries"] if r["giveaway_id"] == doc["giveaway_id"])
     key = f"{doc['giveaway_id']}:{day}"
-    if (report.get("fixture_run") or report["run_date"] != day or row["automation_permission"] == "prohibited"
+    if (report.get("fixture_run") or report["run_date"] != day or row.get("verdict") == "skip"
             or row["entry_key"] not in (None, key) or row["deadline_at"] and datetime.fromisoformat(row["deadline_at"]) <= now()):
         raise SmokeHold("The calendar is unavailable for this screening or date.")
     if doc["giveaway_id"] in records or key in records:

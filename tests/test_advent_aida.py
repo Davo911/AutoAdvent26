@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock
 
-import advent_aida as aida
-from advent_main import DEFAULT_PROFILE, ledger_states, store
+import autoadvent.organizers.aida as aida
+from autoadvent.main import DEFAULT_PROFILE, ledger_states, store
 
 
 class AidaWorkflowTest(unittest.TestCase):

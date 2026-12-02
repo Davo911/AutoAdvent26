@@ -8,11 +8,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from advent_daily import prior_record, run_daily
-from advent_entry import country_aliases
-from advent_explore import BERLIN, browser, public_url
-from advent_main import claim, ledger_states, store
-from advent_native import native_entry, ordinary_form
+from autoadvent.daily import prior_record, run_daily
+from autoadvent.entry import country_aliases
+from autoadvent.explore import BERLIN, browser, public_url
+from autoadvent.main import claim, ledger_states, store
+from autoadvent.organizers.native import native_entry, ordinary_form
 
 
 class DailyTest(unittest.TestCase):
@@ -40,7 +40,7 @@ class DailyTest(unittest.TestCase):
 
     def test_pinned_day_stops_before_model_and_profile(self):
         args = SimpleNamespace(door=1)
-        with patch("advent_daily.now", return_value=datetime(2026, 12, 3, 11, tzinfo=BERLIN)):
+        with patch("autoadvent.daily.now", return_value=datetime(2026, 12, 3, 11, tzinfo=BERLIN)):
             with self.assertRaisesRegex(ValueError, "Door 1 requested"):
                 run_daily(
                     args,
@@ -155,13 +155,13 @@ class NativeBrowserTest(unittest.TestCase):
                 return form, row["prize"], fields, consents
 
             with (
-                patch("advent_native.browser", local),
-                patch("advent_native.reachable_public"),
-                patch("advent_native.REGENSBURG", target if ajax else "https://other.invalid"),
-                patch("advent_native.REG_POST", "https://fixture.invalid/receive"),
-                patch("advent_native.regensburg_form", ajax_form),
-                patch("advent_native.visual_review"),
-                patch("advent_native.now", return_value=datetime(2026, 12, 1, 11, tzinfo=BERLIN)),
+                patch("autoadvent.organizers.native.browser", local),
+                patch("autoadvent.organizers.native.reachable_public"),
+                patch("autoadvent.organizers.native.REGENSBURG", target if ajax else "https://other.invalid"),
+                patch("autoadvent.organizers.native.REG_POST", "https://fixture.invalid/receive"),
+                patch("autoadvent.organizers.native.regensburg_form", ajax_form),
+                patch("autoadvent.organizers.native.visual_review"),
+                patch("autoadvent.organizers.native.now", return_value=datetime(2026, 12, 1, 11, tzinfo=BERLIN)),
             ):
                 self.assertEqual(
                     native_entry(args, row, date(2026, 12, 1), "p", {}, True, lambda: True)[0], "confirmed"

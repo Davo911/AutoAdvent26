@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from advent_workflow import document_workflows, steps_from
+from autoadvent.workflow import document_workflows, steps_from
 
 
 class WorkflowDocumentationTest(unittest.TestCase):
@@ -26,7 +26,7 @@ class WorkflowDocumentationTest(unittest.TestCase):
         with TemporaryDirectory() as d:
             path = Path(d) / "workflows.json"
             args = SimpleNamespace(workflows=path, fixture=None, collect_only=False, site=["one"])
-            with patch("advent_workflow.call_model", side_effect=AssertionError), patch("advent_workflow.fetch", side_effect=AssertionError):
+            with patch("autoadvent.workflow.call_model", side_effect=AssertionError), patch("autoadvent.workflow.fetch", side_effect=AssertionError):
                 document_workflows(report, args)
                 docs = json.loads(path.read_text())["workflows"]
                 self.assertEqual(docs["two"]["status"], "needs_reassessment")

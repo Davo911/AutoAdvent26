@@ -9,9 +9,9 @@ from threading import Barrier
 import unittest
 from unittest.mock import Mock, patch
 
-import advent_explore as explore
-import advent_main as main
-from advent_entry import (Checkbox, ChoiceQuiz, MissingFields, email_step_on_receipt, new_profile_field,
+import autoadvent.explore as explore
+import autoadvent.main as main
+from autoadvent.entry import (Checkbox, ChoiceQuiz, MissingFields, email_step_on_receipt, new_profile_field,
                           quiz_choice, require_profile)
 
 
@@ -46,7 +46,7 @@ class WorkflowTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.ledger = self.root / "ledger.sqlite3"
-        dataset = json.loads(Path("fixtures/screening.json").read_text())
+        dataset = json.loads(Path("tests/fixtures/screening.json").read_text())
         self.at = datetime.fromisoformat(dataset["as_of"])
         case = dataset["cases"][0]
         self.row = explore.screen((case["name"], case["url"]), self.at, {}, {}, case, self.root)[0]
@@ -156,7 +156,7 @@ class WorkflowTest(unittest.TestCase):
         explore.write_json(source, self.report)
         with patch("sys.argv", ["main", "--report", str(source), "--output", str(out), "--ledger", str(self.ledger),
                                 "--entrant", str(self.root / "nonexistent-profile"), "--config", str(self.root / "no-config")]), patch(
-                                "advent_main.review_image", side_effect=AssertionError):
+                                "autoadvent.main.review_image", side_effect=AssertionError), patch("autoadvent.main.now", return_value=self.at):
             main.main()
         self.assertFalse(self.ledger.exists())
         self.assertEqual(main.read_json(out)["summary"]["manual"], 1)
@@ -219,7 +219,7 @@ class WorkflowTest(unittest.TestCase):
                 self.approval["fields"] = sorted(expected)
                 self.adapter.door = replace(self.adapter.door, fields=tuple(expected), quiz=quiz, checkboxes=boxes)
                 self.assertEqual(self.run_entry(solve_quiz=lambda _: None), "manual")
-                with patch("advent_entry.call_model", return_value={"source": 0, "support": quiz.sources[0], "choice": "Red"}) as model:
+                with patch("autoadvent.entry.call_model", return_value={"source": 0, "support": quiz.sources[0], "choice": "Red"}) as model:
                     self.assertEqual(self.run_entry(solve_quiz=lambda q: quiz_choice(q, {"model": "mock"})), "confirmed")
                     self.assertNotIn("test@example.invalid", str(model.call_args))
                 self.transport.assert_called_with(self.adapter.endpoint, expected)

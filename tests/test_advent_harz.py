@@ -2,11 +2,11 @@ from datetime import date, datetime
 import unittest
 from unittest.mock import Mock, patch
 
-import advent_harz as harz
+import autoadvent.organizers.harz as harz
 
 DAY = "2026-12-01"
 TERMS = harz.CAMPAIGN + "teilnahmebedingungen"
-from advent_main import current_workflows
+from autoadvent.main import current_workflows
 
 
 class HarzTest(unittest.TestCase):

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import advent_explore as app
+import autoadvent.explore as app
 
 
 class ScreeningTest(unittest.TestCase):
@@ -18,7 +18,7 @@ class ScreeningTest(unittest.TestCase):
     def test_fixture_contract(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "report.json"
-            with patch("sys.argv", ["explore", "--fixture", "fixtures/screening.json", "--output", str(out)]):
+            with patch("sys.argv", ["explore", "--fixture", "tests/fixtures/screening.json", "--output", str(out)]):
                 app.main()
             report = json.loads(out.read_text())
         app.validate_report(report)
@@ -52,6 +52,25 @@ class ScreeningTest(unittest.TestCase):
             cfg["model"] = "mock2"
             run()
             self.assertEqual(model.call_count, 2)
+
+    def test_required_access_filters_before_missing_door_evidence(self):
+        c = copy.deepcopy(self.cases[0])
+        facts = json.loads(c["response"])
+        facts["window_date"] = None
+        for mode, quote in [("account", "A user account is required to enter."),
+                            ("app", "Enter in our app."), ("social", "Enter via Instagram.")]:
+            c["pages"][0]["text"] += " " + quote
+            facts["entry_mode"] = dict(value=mode, page=0, quote=quote)
+            row = app.assess(app.blank(c["name"], c["url"], self.now.date()), facts, c["pages"], self.now, True, {})
+            self.assertEqual(row["verdict"], "skip")
+        for quote in ("Login", "Kein Kundenkonto erforderlich", "Jetzt registrieren"):
+            self.assertIsNone(app.access_exclusion(dict(entry_mode="web_form", requirements=[quote])))
+        quote = "Jetzt registrieren"
+        c["pages"][0]["text"] += " " + quote
+        facts["entry_mode"] = dict(value="account", page=0, quote=quote)
+        row = app.assess(app.blank(c["name"], c["url"], self.now.date()), facts, c["pages"], self.now, True, {})
+        self.assertNotEqual(row["verdict"], "skip")
+        self.assertTrue(app.access_exclusion(dict(entry_mode="web_form", requirements=["Ein Kundenkonto ist erforderlich."])))
 
     def test_uncited_date_and_permission(self):
         c = copy.deepcopy(self.cases[0])
@@ -90,7 +109,7 @@ class ScreeningTest(unittest.TestCase):
                 with patch("sys.argv", ["explore", "--output", str(output), *args]):
                     app.main()
                 return json.loads(output.read_text())
-            baseline = run(["--fixture", "fixtures/screening.json", "--limit", "1"])
+            baseline = run(["--fixture", "tests/fixtures/screening.json", "--limit", "1"])
             key = baseline["entries"][0]["giveaway_id"]
             tomorrow = self.now.replace(day=2)
             with patch.object(app, "datetime", wraps=app.datetime) as clock, patch.object(
@@ -147,7 +166,7 @@ class ScreeningTest(unittest.TestCase):
     def test_smoke_only_uses_saved_report_and_fixture_never_opens_public_site(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "report.json"
-            with patch("sys.argv", ["explore", "--fixture", "fixtures/screening.json", "--output", str(out)]):
+            with patch("sys.argv", ["explore", "--fixture", "tests/fixtures/screening.json", "--output", str(out)]):
                 app.main()
             original = out.read_bytes()
             with (patch("sys.argv", ["explore", "--smoke-only", "--output", str(out)]),

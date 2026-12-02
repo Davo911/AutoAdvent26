@@ -8,8 +8,8 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from advent_explore import BERLIN, browser_excerpts, call_model, digest, fetch, public_url, write_json
-from advent_vision import load_settings
+from autoadvent.explore import BERLIN, browser_excerpts, call_model, digest, fetch, public_url, write_json
+from autoadvent.vision import load_settings
 
 
 # The action names describe local capabilities; model output never dispatches browser input.

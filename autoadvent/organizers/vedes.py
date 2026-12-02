@@ -7,12 +7,12 @@ from urllib.parse import urldefrag, urljoin, urlsplit
 
 from playwright.sync_api import Error as BrowserError
 
-from advent_entry import email_step_on_receipt, require_profile
-from advent_explore import browser, digest, fetch
-from advent_harz import visual_review
-from advent_main import claim, confirm, flag_email, now, store
-from advent_native import NativeRequests, set_contact
-from advent_smoke import RECEIPT, SmokeHold
+from autoadvent.entry import email_step_on_receipt, require_profile
+from autoadvent.explore import browser, digest, fetch
+from autoadvent.organizers.harz import visual_review
+from autoadvent.main import claim, confirm, flag_email, now, store
+from autoadvent.organizers.native import NativeRequests, set_contact
+from autoadvent.organizers.smoke import RECEIPT, SmokeHold
 
 CAMPAIGN = "https://adventskalender.vedes.com/"
 DOOR = CAMPAIGN + "tag1"

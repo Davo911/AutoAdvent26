@@ -18,3 +18,9 @@ advent-config.json
 /workflows.json
 /daily-entries-*.json
 /daily-preview-*.json
+
+# Personal inputs, pilot lists and handover notes
+/local/
+/pilot-urls.txt
+/.ruff_cache/
+.DS_Store

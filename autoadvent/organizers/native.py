@@ -8,18 +8,18 @@ from urllib.parse import parse_qsl, urljoin, urlsplit
 
 from playwright.sync_api import Error as BrowserError
 
-from advent_aida import wait_for_human
-from advent_entry import (
+from autoadvent.organizers.aida import wait_for_human
+from autoadvent.entry import (
     AUTOCOMPLETE_FIELDS,
     FIELD_LABELS,
     country_aliases,
     email_step_on_receipt,
     require_profile,
 )
-from advent_explore import browser, digest, public_url, reachable_public
-from advent_harz import visual_review
-from advent_main import claim, confirm, flag_email, now, store
-from advent_smoke import RECEIPT, SmokeHold
+from autoadvent.explore import browser, digest, public_url, reachable_public
+from autoadvent.organizers.harz import visual_review
+from autoadvent.main import claim, confirm, flag_email, now, store
+from autoadvent.organizers.smoke import RECEIPT, SmokeHold
 
 REGENSBURG = "https://www.regensburger-nachrichten.de/adventskalender"
 REG_POST = urljoin(

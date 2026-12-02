@@ -6,7 +6,7 @@ from pathlib import Path
 import secrets
 from urllib.parse import urlsplit
 
-from advent_explore import browser, call_model
+from autoadvent.explore import browser, call_model
 
 
 def load_settings(path):

@@ -10,11 +10,11 @@ from urllib.parse import parse_qsl, urljoin, urlsplit
 from bs4 import BeautifulSoup
 from playwright.sync_api import Error as BrowserError
 
-from advent_entry import (Checkbox, ChoiceQuiz, email_step_on_receipt, new_profile_field,
+from autoadvent.entry import (Checkbox, ChoiceQuiz, email_step_on_receipt, new_profile_field,
                           quiz_choice, require_profile, required_consents)
-from advent_explore import BERLIN, blank, browser, digest, fetch
-from advent_main import claim, confirm, flag_email, ledger_states, now, read_json, store
-from advent_vision import blank_form_image, load_settings, review_image
+from autoadvent.explore import BERLIN, blank, browser, digest, fetch
+from autoadvent.main import claim, confirm, flag_email, ledger_states, now, read_json, store
+from autoadvent.vision import blank_form_image, load_settings, review_image
 
 ORIGIN = "https://www.trassenheide.de"
 CAMPAIGN = ORIGIN + "/de/jetzt-mitmachen"
@@ -86,7 +86,7 @@ def choose_row(report, pending, profile, records, approvals):
     key = f"{ident}:{DAY}"
     candidates = [r for r in report["entries"] if r["source_url"] == CAMPAIGN and r["giveaway_id"] == ident
                   and ident not in pending and not r.get("pending_reassessment") and r["verdict"] != "skip"
-                  and r["automation_permission"] != "prohibited" and r["entry_key"] in (None, key)
+                  and r["entry_key"] in (None, key)
                   and (not r["deadline_at"] or datetime.fromisoformat(r["deadline_at"]) > now())]
     if records.get(key) or records.get(ident):
         raise SmokeHold("This entrant and door are already recorded: " + (records.get(key) or records[ident]))

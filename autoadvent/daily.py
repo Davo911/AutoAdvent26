@@ -5,22 +5,21 @@ from datetime import date, datetime
 from http.client import HTTPException
 from pathlib import Path
 from secrets import SystemRandom
-import re
 import sqlite3
 
 from playwright.sync_api import Error as BrowserError, TimeoutError as BrowserTimeout
 
-from advent_aida import CAMPAIGN as AIDA, daily_aida
-from advent_entry import MissingFields
-from advent_explore import blank, browser, collect, screen, write_json
-from advent_harz import CALENDARS, calendar_entry
-from advent_main import email_keys, ledger_states, now, read_json
-from advent_native import REGENSBURG, native_entry
-from advent_metal import CAMPAIGN as METAL, metal_entry
-from advent_targo import CAMPAIGN as TARGO, targo_entry
-from advent_vedes import CAMPAIGN as VEDES, vedes_entry
-from advent_smoke import SmokeHold
-from advent_vision import load_settings
+from autoadvent.organizers.aida import CAMPAIGN as AIDA, daily_aida
+from autoadvent.entry import MissingFields
+from autoadvent.explore import access_exclusion, blank, browser, collect, screen, write_json
+from autoadvent.organizers.harz import CALENDARS, calendar_entry
+from autoadvent.main import email_keys, ledger_states, now, read_json
+from autoadvent.organizers.native import REGENSBURG, native_entry
+from autoadvent.organizers.metal import CAMPAIGN as METAL, metal_entry
+from autoadvent.organizers.targo import CAMPAIGN as TARGO, targo_entry
+from autoadvent.organizers.vedes import CAMPAIGN as VEDES, vedes_entry
+from autoadvent.organizers.smoke import SmokeHold
+from autoadvent.vision import load_settings
 
 
 def prior_record(records, ident, key):
@@ -30,17 +29,6 @@ def prior_record(records, ident, key):
     if key == ident:
         return next((k for k in records if k.startswith(ident + ":")), None)
     return None
-
-
-def rule_exclusion(row):
-    if row["automation_permission"] == "prohibited":
-        return "Organizer rules prohibit scripted entry."
-    for evidence in row.get("evidence", []):
-        quote = " ".join(evidence["quote"].replace("\xad", "").split())
-        if re.search(
-            r"maschinelle Eintragung|automatisierte[nsr]? (?:Teilnahm\w*|Eintrag\w*)", quote, re.I
-        ) and re.search(r"untersagt|ausgeschlossen|nicht (?:gestattet|erlaubt|zulässig)", quote, re.I):
-            return "Organizer rules prohibit scripted entry. " + evidence["url"]
 
 
 def barrier(row):
@@ -102,8 +90,8 @@ def run_daily(args, report, book, profile, pending):
             item.update(
                 status=records[previous], entry_key=previous, reason="Already recorded for this profile."
             )
-        elif exclusion := rule_exclusion(row):
-            item.update(status="excluded", reason=exclusion)
+        elif report["run_date"] == day.isoformat() and (exclusion := access_exclusion(row)):
+            item.update(status="skipped", reason=exclusion)
         elif not url:
             item.update(status="reassess", reason="No public campaign URL in the inventory.")
         elif (ident in pending or row.get("pending_reassessment")) and not args.door:
@@ -146,15 +134,15 @@ def run_daily(args, report, book, profile, pending):
                 if handler is None:
                     row, _, _, _ = screen((name, url), now(), settings, prefs, None, Path(".screening-cache"))
                     if (row["reason"] == "Today's open door could not be established."
-                            and row.get("collection_method") != "desktop_browser" and not rule_exclusion(row)):
+                            and row.get("collection_method") != "desktop_browser"):
                         print(f"  {name} · checking browser-rendered evidence for DeepSeek", flush=True)
                         with browser() as page:
                             capture = collect(url, day, desktop_page=page)
                         if capture[0]:
                             row, _, _, _ = screen((name, url), now(), settings, prefs, None,
                                                   Path(".screening-cache"), capture=capture)
-                    if exclusion := rule_exclusion(row):
-                        item.update(status="excluded", reason=exclusion)
+                    if exclusion := access_exclusion(row):
+                        item.update(status="skipped", reason=exclusion)
                     elif row["verdict"] != "worth_entering" or row["entry_mode"] != "web_form":
                         item.update(status="reassess", reason=barrier(row))
                     else:

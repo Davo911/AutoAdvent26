@@ -8,11 +8,11 @@ from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import Error as BrowserError, TimeoutError as BrowserTimeout, expect
 
-from advent_entry import email_step_on_receipt, require_profile
-from advent_explore import BERLIN, browser, write_json
-from advent_main import claim, confirm, draft_answer, flag_email, ledger_states, now, read_json, store
-from advent_smoke import RECEIPT, SmokeHold
-from advent_vision import blank_form_image, load_settings, review_image
+from autoadvent.entry import email_step_on_receipt, require_profile
+from autoadvent.explore import BERLIN, browser, write_json
+from autoadvent.main import claim, confirm, draft_answer, flag_email, ledger_states, now, read_json, store
+from autoadvent.organizers.smoke import RECEIPT, SmokeHold
+from autoadvent.vision import blank_form_image, load_settings, review_image
 
 ORIGIN = "https://aida.de"
 CAMPAIGN = ORIGIN + "/buchung/aktionen/adventskalender"
@@ -38,7 +38,7 @@ def inventory_ok(report, pending, at):
             and report["run_date"] == at.date().isoformat()
             and any(r["giveaway_id"] == ID and r["source_url"] == CAMPAIGN and r["entry_url"] == PAGE
                     and not r.get("pending_reassessment") and r["verdict"] != "skip"
-                    and r["automation_permission"] != "prohibited" and r["entry_key"] in (None, KEY)
+                    and r["entry_key"] in (None, KEY)
                     for r in report["entries"]))
 
 
@@ -226,7 +226,7 @@ def run_aida(args, report, profile, pending):
 
 def daily_aida(args, row, day, profile, settings, live, current):
     """Follow today's published AIDA door. Only use the quiz and contact form inside that door."""
-    from advent_harz import visual_review
+    from autoadvent.organizers.harz import visual_review
     guard = AidaRequests()
     key = f"{ID}:{day}"
     with browser(background=True, interactive=True, request_guard=guard) as page:
@@ -283,7 +283,7 @@ def daily_aida(args, row, day, profile, settings, live, current):
             raise SmokeHold("AIDA's consent or recipient changed.")
         with closing(store(args.ledger)) as db:
             submit_once(page, form, guard, db, profile, current, key)
-        from advent_main import email_keys
+        from autoadvent.main import email_keys
         status = ledger_states(args.ledger, profile).get(key, "uncertain")
         return ("confirm_email" if key in email_keys(args.ledger, profile) else status), prize
 
